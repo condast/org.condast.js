@@ -3,7 +3,6 @@ package org.javax.mail.utils;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Properties;
-import java.util.Scanner;
 
 import javax.mail.Authenticator;
 import javax.mail.Message;
@@ -41,14 +40,24 @@ public class MailUtils {
 
 	public static final String S_DEFAULT_MAIL_RESOURCE = "/resources/mail.properties";
 
+	public enum MailUnitNames{
+		CONDAST_MAIL_GMAIL,
+		CONDAST_MAIL_AUTH;
+
+		@Override
+		public String toString() {
+			return StringStyler.styleToProperty( this.name());
+		}
+	}
+	
 	public enum MailProperties{
 		AUTH,
 		STARTTLS,
 		HOST,
 		PORT,
 		SSL_TRUST,
-		EMAIL_HOST,
-		EMAIL_PASSWORD;
+		USER,
+		PASSWORD;
 
 		@Override
 		public String toString() {
@@ -60,10 +69,10 @@ public class MailUtils {
 			case STARTTLS:
 				str += "starttls.enable"; 
 				break;
-			case EMAIL_HOST:
-			case EMAIL_PASSWORD:
-				str = name().toLowerCase();
-				str = str.replace("_", ".");
+			case HOST:
+			case USER:
+			case PASSWORD:
+				str += name().toLowerCase();
 				break;
 			default:
 				String lower = name().toLowerCase();
@@ -104,14 +113,38 @@ public class MailUtils {
 		super();
 	}
 
-	public static void sendConfirmationdMail( InputStream in, Properties properties, LoginData login, String recipient, String domain ) throws Exception {
-		String msg = createConfirmationMail( in, login, domain, login.hashCode());
-		sendMail( properties, recipient, S_PLEASE_CONFIRM_TITLE, msg);
+	public static String sendConfirmationdMail( LoginData login, String domain, boolean debug  ) throws Exception {
+		String unitName = MailUtils.MailUnitNames.CONDAST_MAIL_GMAIL.toString(); 
+		Properties properties = MailUtils.createProperties(unitName,MailUtils.class.getResourceAsStream(MailUtils.S_DEFAULT_MAIL_RESOURCE));
+		if( debug ) {
+			properties.setProperty("mail.debug", "true");
+			properties.setProperty("mail.debug.auth", "false");
+		}
+		Dispatcher dispatcher = Dispatcher.getInstance();
+		dispatcher.augmentProperties(domain, properties);
+		
+		InputStream confirmText = MailUtils.class.getResourceAsStream(MailUtils.S_RESOURCE_CONFIRM);
+		return sendConfirmRegistrationMail(confirmText, properties, login, login.getEmail(), domain);
 	}
 
-	public static void sendConfirmationdMail( InputStream in, Properties properties, LoginData login, String recipient, String domain, long confirmation ) throws Exception {
-		String msg = createConfirmationMail( in, login, domain, confirmation);
-		sendMail( properties, recipient, S_PLEASE_CONFIRM_TITLE, msg);
+	public static String sendConfirmationdMail( InputStream in, Properties properties, LoginData login, String domain, long confirmation ) throws Exception {
+		return sendConfirmRegistrationMail(in, properties, login, login.getEmail(), domain);
+	}
+
+	public static String sendConfirmationdMail( InputStream in, Properties properties, LoginData login, String recipient, String domain, long confirmation ) throws Exception {
+		return sendConfirmRegistrationMail(in, properties, login, recipient, domain);
+	}
+
+	public static String sendConfirmRegistrationMail( InputStream in, Properties props, LoginData user, String recipient, String domain ) throws Exception {
+		String msg = createConfirmCodeMail( in, user, domain);
+		sendMail( props, recipient, S_PLEASE_CONFIRM_TITLE, msg);
+		return msg;
+	}
+
+	public static String sendConfirmRegistrationMail( InputStream in, Properties props, ILoginUser user, String domain ) throws Exception {
+		String msg = createConfirmCodeMail( in, user, domain);
+		sendMail( props, user.getEmail(), S_PLEASE_CONFIRM_TITLE, msg);
+		return msg;
 	}
 
 	public static void sendConfirmCodeMail( InputStream in, Properties props, ILoginUser user, String domain ) throws Exception {
@@ -124,43 +157,32 @@ public class MailUtils {
 		sendMail(props, user.getEmail(), S_PASSWORD_RECOVERY_TITLE, msg);
 	}
 
-	public static Properties createProperties( InputStream in ) {
+	public static Properties createProperties( String unitName, InputStream in ) {
 		Properties props = new Properties();
-		Scanner scanner = new Scanner(in );
 		try {
-			while( scanner.hasNextLine() ) {
-				String line = scanner.nextLine();
-				String[] split = line.split("[:]");
-				MailProperties mp = MailProperties.getProperty(split[0]);
-				if( mp == null )
-					continue;
-				switch( mp ) {
-				default:
-					props.put(split[0].trim(), split[1].trim());
-					break;
-				}
-			}
+			props.load(in);
+			Dispatcher dispatcher = Dispatcher.getInstance();
+			dispatcher.augmentProperties(unitName, props);
 		}
 		catch( Exception ex ) {
 			ex.printStackTrace();
 		}
 		finally {
-			scanner.close();
 		}
 		return props;
 	}
 
 	public static void sendMail( Properties props, String recipient, String subject, String msg ) throws AddressException, MessagingException {		
 		Thread.currentThread().setContextClassLoader( MailUtils.class.getClassLoader() );
-		String host = props.getProperty(MailProperties.EMAIL_HOST.toString());
+		String user = props.getProperty(MailProperties.USER.toString());		
 		Session session = Session.getInstance(props, new Authenticator() {
 		    @Override
 		    protected PasswordAuthentication getPasswordAuthentication() {
-		        return new PasswordAuthentication(host, props.getProperty( MailProperties.EMAIL_PASSWORD.toString()));
+		        return new PasswordAuthentication(user, props.getProperty( MailProperties.PASSWORD.toString()));
 		    }
 		});
 		Message message = new MimeMessage(session);
-		message.setFrom(new InternetAddress( host ));
+		message.setFrom(new InternetAddress( user ));
 		message.setRecipients(
 		  Message.RecipientType.TO, InternetAddress.parse( recipient ));
 		message.setSubject( subject );
@@ -174,8 +196,8 @@ public class MailUtils {
 		Transport.send(message);
 	}
 	
-	public static String createConfirmationMail( InputStream inp, LoginData login, String domain, long confirmation ) throws IOException {
-		FileParser parser = new FileParser( login, domain, confirmation);
+	public static String createConfirmCodeMail( InputStream inp, LoginData user, String domain ) throws IOException {
+		FileParser parser = new FileParser( user , domain, user.getSecurity());
 		return parser.parse( inp );
 	}
 
@@ -227,7 +249,8 @@ public class MailUtils {
 		@Override
 		protected String onHandleLabel(String id, Attributes attr) {
 			String result = null;
-			IConfig config = null;//Config.getInstance();
+			Dispatcher dispatcher = Dispatcher.getInstance();
+			IConfig config = dispatcher.getConfig();
 			String path = config.getServerContext() + domain;
 			switch( Parameters.getParameter(id)) {
 			case NAME:

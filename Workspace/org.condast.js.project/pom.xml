@@ -67,6 +67,12 @@
 	            </snapshotRepository>
 	        </distributionManagement>
 	    </profile>
+	    <profile>
+		    <id>test</id>
+		    <properties>
+		        <target.name>test.condast.js</target.name>
+		    </properties>
+		</profile>
 	</profiles>
 
 	<modules>
@@ -78,6 +84,7 @@
 		<module>../org.openlayer.map</module>
 		<module>../org.javax.mail</module>
 		<module>../org.google.geo.mapping.ui</module>
+		<module>../test.condast.js.commons</module>
 		<module>../org.condast.js.feature</module>
 		<module>../org.condast.js.update</module>
 	</modules>

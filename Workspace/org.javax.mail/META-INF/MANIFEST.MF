@@ -9,6 +9,7 @@ Bundle-RequiredExecutionEnvironment: JavaSE-1.8
 Bundle-ClassPath: .
 Import-Package: javax.mail;version="[1.0.0,2.0.0)",
  javax.mail.internet;version="[1.6.0,2.0.0)",
+ org.condast.commons,
  org.condast.commons.data.user,
  org.condast.commons.data.util,
  org.condast.commons.parser,
@@ -16,3 +17,6 @@ Import-Package: javax.mail;version="[1.0.0,2.0.0)",
  org.condast.commons.project,
  org.condast.commons.strings
 Export-Package: org.javax.mail.utils
+Service-Component: OSGI-INF/org.javax.mail.utils.service.ConfigurationService.xml,
+ OSGI-INF/org.javax.mail.utils.service.CredentialService.xml
+Bundle-ActivationPolicy: lazy
