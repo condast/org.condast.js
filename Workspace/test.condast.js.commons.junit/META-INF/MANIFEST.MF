@@ -13,4 +13,4 @@ Import-Package: org.condast.commons.data.user,
  org.junit.platform.launcher.core;version="1.14.5",
  org.osgi.framework;version="[1.10.0,2.0.0)"
 Automatic-Module-Name: test.condast.js.commons.junit
-Bundle-RequiredExecutionEnvironment: JavaSE-22
+Bundle-RequiredExecutionEnvironment: JavaSE-21

@@ -84,7 +84,8 @@
 		<module>../org.openlayer.map</module>
 		<module>../org.javax.mail</module>
 		<module>../org.google.geo.mapping.ui</module>
-		<module>../test.condast.js.commons</module>
+		<module>../test.condast.js.commons.target</module>
+		<module>../test.condast.js.commons.junit</module>
 		<module>../org.condast.js.feature</module>
 		<module>../org.condast.js.update</module>
 	</modules>
@@ -117,7 +118,7 @@
 					<target>
 						<artifact>
 							<groupId>org.condast.js</groupId>
-							<artifactId>commons.js.target</artifactId>
+							<artifactId>test.condast.js.commons.target</artifactId>
 							<version>${project.version}</version>
 						</artifact>
 					</target>
