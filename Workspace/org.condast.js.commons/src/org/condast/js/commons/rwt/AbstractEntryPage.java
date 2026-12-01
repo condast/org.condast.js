@@ -8,6 +8,8 @@ public abstract class AbstractEntryPage<E extends Enum<E>> implements IEntryPage
 
     private E page;
 	private final String name;
+	
+	private String domain;
 
     protected AbstractEntryPage(E page) {
         this.page = page;
@@ -18,9 +20,18 @@ public abstract class AbstractEntryPage<E extends Enum<E>> implements IEntryPage
         return name;
     }
 
-
     protected E getPage() {
 		return page;
+	}
+
+    @Override
+	public String getDomain() {
+		return this.domain;
+	}
+
+	@Override
+	public void setDomain(String domain) {
+		this.domain=  domain;
 	}
 
 	@Override

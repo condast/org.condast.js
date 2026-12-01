@@ -9,6 +9,10 @@ public interface IEntryPage{
 	String toPath();
 
 	String getTitle();
+	
+	String getDomain();
+	
+	void setDomain( String domain );
 
 	EntryPoint getEntryPoint();
 	

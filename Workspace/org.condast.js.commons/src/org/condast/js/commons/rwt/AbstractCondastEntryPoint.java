@@ -30,7 +30,7 @@ public abstract class AbstractCondastEntryPoint<S extends Object> extends Abstra
 	public static final int DEFAULT_SCHEDULE = 1000; //milliseconds
 	public static final int DEFAULT_SESSION_TIMEOUT= 9000 ; //15 minutes seconds
 
-	private String domain;
+	private String theme;
 	
 	private RWTUiSessionHandler handler;
 
@@ -43,20 +43,20 @@ public abstract class AbstractCondastEntryPoint<S extends Object> extends Abstra
 	private ScheduledExecutorService timer;
 	private int startTime, rate;
 	
-	protected AbstractCondastEntryPoint( String domain ) {
-		this( domain, DEFAULT_SCHEDULE, DEFAULT_SCHEDULE);
+	protected AbstractCondastEntryPoint( String theme ) {
+		this( theme, DEFAULT_SCHEDULE, DEFAULT_SCHEDULE);
 	}
 
-	protected AbstractCondastEntryPoint( String domain, int startTime, int rate ) {
+	protected AbstractCondastEntryPoint( String theme, int startTime, int rate ) {
 		super();
-		this.domain = domain;
+		this.theme = theme;
 		this.startTime = startTime;
 		this.rate = rate;
 		this.message = S_INVALID_PREPARATION;
 	}
 
-	protected String getDomain() {
-		return domain;
+	protected String getTheme() {
+		return theme;
 	}
 
 	protected S getSessionStore() {
@@ -95,6 +95,7 @@ public abstract class AbstractCondastEntryPoint<S extends Object> extends Abstra
 		return locale;
 	}
 
+	@SuppressWarnings("unused")
 	@Override
 	protected void createContents(Composite parent) {
 		parent.setData(RWT.CUSTOM_VARIANT, "outside-color");
@@ -108,14 +109,14 @@ public abstract class AbstractCondastEntryPoint<S extends Object> extends Abstra
 			parent.addDisposeListener( e->close());
 			handler = new RWTUiSessionHandler(parent.getDisplay());
 			//Set the RWT Locale
-			parent.setData( RWT.CUSTOM_VARIANT, domain );
+			parent.setData( RWT.CUSTOM_VARIANT, theme );
 			Locale locale = onSetLocale();
 			RWT.setLocale(locale);
 			RWT.getUISession().setLocale(locale);
 			Locale.setDefault( locale );
 	        parent.setLayout(new FillLayout( SWT.VERTICAL));
 			Composite composite = createComposite(parent );
-			composite.setData( RWT.CUSTOM_VARIANT, domain );
+			composite.setData( RWT.CUSTOM_VARIANT, theme );
 			composite.addDisposeListener(e->close());
 			createTimer(false, 1, TimeUnit.MILLISECONDS, this.startTime, this.rate);
 			if(!postProcess(parent)) {
