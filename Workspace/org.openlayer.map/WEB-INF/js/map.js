@@ -2,7 +2,6 @@
  * Code based on:
  * @See: https://openlayers.org/en/latest/examples/layer-spy.html
  */
-
 let initialised = false;
 let rgb;
 let pixelRatio;
@@ -14,22 +13,19 @@ let center = ol.proj.transform([4.42240, 51.9005], 'EPSG:4326', 'EPSG:3857');
 let context;
 
 function isInitialised(){
-	return true;
+	return initialised;
 }
 
 function initMap(){
-	addSelectEvent;
+	initialised = true;
+	// Selection remains opt-in through addSelectEvent().
 }
 
 /**
   * Clear the interactions
 */
 function clear(){
-	let iter = map.getInteractions();
-	let i=0;
-	for( i=0; i<iter.length; i++ ) { 
-    	map.removeInteraction(iter[i]); 
-	}
+	map.getInteractions().clear();
 }
 
 function refresh(){
@@ -247,7 +243,7 @@ function getAreaPixelsWithAngle( ln1, lt1, length, width, angle ){
  */
 function sendCoordinates( tp, e ){
 	try{
-		let geometry = e.feature.getGeometry();		
+		let geometry = e.feature.getGeometry().clone();		
 		//Transform the geometry from web mercator (3857) to regular latitude and longitude (4326)
 		geometry.transform('EPSG:3857', 'EPSG:4326');
 		let lnglat = geometry.getCoordinates();  
@@ -266,7 +262,7 @@ function sendCoordinates( tp, e ){
 function sendFeature( tp, feature ){
 	try{
 		let ft = feature;
-		let geometry = ft.getGeometry();
+		let geometry = ft.getGeometry().clone();
 		let geomType = geometry.getType();
 
 		//console.log( geometry + ": " + geomType + ": " + tp );
@@ -295,22 +291,12 @@ function sendFeature( tp, feature ){
 
 function addSelectEvent(){
 	let select = new ol.interaction.Select({
-		condition: ol.events.condition.pointerMove,
-		style: function(feature) {
-			try{
-				// Popup showing the position the user clicked
-				var popup = new ol.Overlay({
-					element: document.getElementById('popup')
-				});
-				map.addOverlay(popup);	
-				popup.setPosition(ft.getGeometry().getCoordinates()); 
-				console.log('Selected: ' + feature);
-				sendFeature( 'select', feature);      
-			}
-			catch( e ){
-				console.log(e);
-			}
-		}
+		condition: ol.events.condition.pointerMove
+	});
+	select.on('select', function(event){
+		event.selected.forEach(function(feature){
+			sendFeature('select', feature);
+		});
 	});
 	map.addInteraction(select);
 }
@@ -322,8 +308,7 @@ let view = new ol.View({
 });
 
 let imagery = new ol.layer.Tile({
-	source: new ol.source.OSM(),
-    crossOrigin: 'anonymous'
+	source: new ol.source.OSM({crossOrigin: 'anonymous'})
 });
 
 // before rendering the layer, determine the pixel ratio
@@ -341,24 +326,11 @@ imagery.on('postrender', function(event) {
 	context.restore();
 });
 
-// finally, the map with our custom interactions, controls and overlays
 let map = new ol.Map({
-	target: 'map',
-	layers: [imagery],
-	interactions: ol.interaction.defaults({
-	    doubleClickZoom :false,
-	    dragAndDrop: false,
-	    keyboardPan: false,
-	    keyboardZoom: false,
-	    mouseWheelZoom: false,
-	    pointer: false,
-	}),
-	controls: ol.control.defaults({
-		attributionOptions: /** @type {olx.control.AttributionOptions} */ ({
-			collapsible: false
-		})
-	}),
-	view: view
+    target: 'map',
+    layers: [imagery],
+    view: view
 });
 
 initMap();
+console.log("Map initialised successfully", map);
