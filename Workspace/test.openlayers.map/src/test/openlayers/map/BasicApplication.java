@@ -8,6 +8,7 @@ import org.eclipse.rap.rwt.application.Application.OperationMode;
 import org.eclipse.rap.rwt.application.ApplicationConfiguration;
 import org.eclipse.rap.rwt.client.WebClient;
 
+import org.eclipse.rap.rwt.osgi.ApplicationLauncher;
 
 public class BasicApplication implements ApplicationConfiguration {
 

@@ -8,6 +8,7 @@ import org.eclipse.swt.SWT;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Composite;
+import org.eclipse.rap.rwt.osgi.ApplicationLauncher;
 
 import test.openlayers.map.swt.OpenLayersComposite;
 
@@ -24,6 +25,8 @@ public class BasicEntryPoint extends AbstractEntryPoint {
         //browser.setUrl( S_INDEX_LOCATION );
         //browser.setInput( readInput(getClass().getResourceAsStream(S_INDEX_LOCATION)));
         browser.setLayoutData(new GridData( SWT.FILL, SWT.FILL, true, true ));
+        
+        ApplicationLauncher launch = null;
     }
 	
 	protected String readInput( InputStream in ){
