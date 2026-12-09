@@ -34,6 +34,7 @@ Import-Package: freemarker.core;version="[2.3.0,3.0.0)",
  org.eclipse.rap.rwt.application;version="[3.29.0,4.0.0)",
  org.eclipse.rap.rwt.client;version="[3.29.0,4.0.0)",
  org.eclipse.rap.rwt.client.service;version="[3.29.0,4.0.0)",
+ org.eclipse.rap.rwt.osgi;version="[3.29.0,4.0.0)",
  org.eclipse.rap.rwt.service;version="3.4.0",
  org.eclipse.swt,
  org.eclipse.swt.browser,
@@ -41,5 +42,9 @@ Import-Package: freemarker.core;version="[2.3.0,3.0.0)",
  org.eclipse.swt.graphics,
  org.eclipse.swt.layout,
  org.eclipse.swt.widgets,
+ org.osgi.framework;version="[1.10.0,2.0.0)",
+ org.osgi.service.http;version="[1.2.0,2.0.0)",
  org.osgi.service.http.whiteboard;version="[1.1.0,2.0.0)"
 Automatic-Module-Name: org.condast.js.commons
+Service-Component: OSGI-INF/org.condast.js.commons.rap.RapBootstrapService.xml
+Bundle-ActivationPolicy: lazy

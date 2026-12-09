@@ -8,7 +8,8 @@ Bundle-Vendor: Condast
 Bundle-RequiredExecutionEnvironment: JavaSE-1.7
 Automatic-Module-Name: test.openlyers.map
 Bundle-ActivationPolicy: lazy
-Import-Package: org.condast.commons,
+Import-Package: javax.servlet;version="[4.0.0,5.0.0)",
+ org.condast.commons,
  org.condast.commons.data.latlng,
  org.condast.commons.data.plane,
  org.condast.commons.strings,
@@ -28,6 +29,7 @@ Import-Package: org.condast.commons,
  org.eclipse.swt.widgets,
  org.openlayer.map.control,
  org.openlayer.map.controller,
- org.osgi.framework
+ org.osgi.framework,
+ org.osgi.service.http;version="[1.2.0,2.0.0)"
 Service-Component: OSGI-INF/contribution.xml
 Export-Package: test.openlayers.map.swt

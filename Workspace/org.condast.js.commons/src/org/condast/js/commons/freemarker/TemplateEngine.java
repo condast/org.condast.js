@@ -15,6 +15,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.logging.Logger;
 
+import org.condast.commons.strings.StringStyler;
+
 import freemarker.core.Environment;
 import freemarker.core.HTMLOutputFormat;
 import freemarker.template.Configuration;
@@ -276,14 +278,25 @@ public class TemplateEngine implements Closeable{
 	    }
 	}
 
+	/**
+	 * Create a menu entry for the side bar
+	 * @param item
+	 * @param entry
+	 * @param path
+	 * @param token
+	 * @return
+	 */
 	public static String getMenuItem( String item, String entry, long token ) {
         StringBuilder builder = new StringBuilder();
         builder.append("<li class='nav-item'>\n");
         builder.append("\t<a href=\"");
         builder.append(entry);
-        builder.append("?token=");
+        builder.append("?path=");
+        builder.append(StringStyler.styleToProperty( item));
+        builder.append("&token=");
         builder.append(token);
-        builder.append("\"\n");       builder.append("\t\t target='entry-frame'\n");
+        builder.append("\"\n");       
+        builder.append("\t\t target='entry-frame'\n");
         builder.append("\t\t class='nav-link active'\n");
         builder.append("\t\t aria-current='page'>\n");
         builder.append("\t\t <svg class='bi me-2' width='16' height='16'>\n");
